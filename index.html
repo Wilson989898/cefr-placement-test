@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>成人英语 CEFR 分级入学测试</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans SC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#1F4E79',
+            'navy-dark': '#163A5A',
+            'navy-light': '#EBF2F7',
+            slatebg: '#F8FAFC',
+          },
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans SC"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #1E293B;
+      font-family: "Inter", "Noto Sans SC", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .option-card {
+      transition: all 0.15s ease;
+    }
+    .option-card:active {
+      transform: scale(0.99);
+    }
+    #qrcode img, #qrcode canvas {
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="w-full max-w-lg mx-auto px-4 pt-5 pb-3 flex items-center justify-between">
+    <div class="flex items-center gap-2 cursor-pointer" onclick="confirmQuitToHome()">
+      <div class="w-8 h-8 rounded-lg bg-navy text-white flex items-center justify-center font-bold text-sm tracking-tight">
+        CE
+      </div>
+      <span class="font-semibold text-sm text-slate-700">CEFR 定级测评</span>
+    </div>
+    <button
+      onclick="openTeacherModal()"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-navy bg-white border border-slate-200 hover:bg-navy-light transition shadow-sm"
+    >
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm12 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zM3 16a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zm12 4h.01M16 16h.01M20 16h.01M20 20h.01M16 18h2"/>
+      </svg>
+      老师端 / 二维码
+    </button>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-4 pb-10 flex flex-col">
+
+    <!-- 1. WELCOME SCREEN -->
+    <section id="screen-welcome" class="fade-in mt-2">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-7">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-navy-light text-navy text-xs font-semibold mb-4">
+          <span class="w-1.5 h-1.5 rounded-full bg-navy"></span>
+          阶梯自适应测试
+        </div>
+        <h1 class="text-2xl sm:text-[26px] font-bold text-slate-900 leading-tight">
+          成人英语 CEFR 分级入学测试
+        </h1>
+        <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+          约 3–5 分钟快速定级 · 支持纯零基础友好跳题
+        </p>
+
+        <!-- Learner Info -->
+        <div class="mt-6 space-y-3.5">
+          <div>
+            <label for="learner-name" class="block text-xs font-medium text-slate-600 mb-1.5">学员姓名 <span class="text-slate-400 font-normal">(选填，用于生成诊断卡)</span></label>
+            <input
+              id="learner-name"
+              type="text"
+              placeholder="例如：陈女士 / David"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition"
+            />
+          </div>
+          <div>
+            <label for="learner-contact" class="block text-xs font-medium text-slate-600 mb-1.5">手机 / 微信号 <span class="text-slate-400 font-normal">(选填)</span></label>
+            <input
+              id="learner-contact"
+              type="text"
+              placeholder="方便老师预约 5 分钟口语复测"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition"
+            />
+          </div>
+        </div>
+
+        <!-- Self-assessment starters -->
+        <div class="mt-6">
+          <p class="text-xs font-medium text-slate-600 mb-2.5">选择您目前的英语感觉（可推荐起点）：</p>
+          <div class="grid grid-cols-1 gap-2" id="starter-buttons">
+            <button
+              type="button"
+              data-starter="0"
+              onclick="selectStarter(0)"
+              class="starter-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-white hover:border-navy/40 transition flex items-center justify-between"
+            >
+              <div>
+                <div class="text-sm font-semibold text-slate-800">完全零基础起步</div>
+                <div class="text-xs text-slate-400 mt-0.5">几乎不认识单词，从第 1 阶段轻松开始</div>
+              </div>
+              <span class="starter-dot w-4 h-4 rounded-full border-2 border-slate-300 flex-shrink-0"></span>
+            </button>
+            <button
+              type="button"
+              data-starter="1"
+              onclick="selectStarter(1)"
+              class="starter-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-white hover:border-navy/40 transition flex items-center justify-between"
+            >
+              <div>
+                <div class="text-sm font-semibold text-slate-800">学过一点基础</div>
+                <div class="text-xs text-slate-400 mt-0.5">认识简单词汇和打招呼，想测准确起点</div>
+              </div>
+              <span class="starter-dot w-4 h-4 rounded-full border-2 border-slate-300 flex-shrink-0"></span>
+            </button>
+            <button
+              type="button"
+              data-starter="2"
+              onclick="selectStarter(2)"
+              class="starter-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-white hover:border-navy/40 transition flex items-center justify-between"
+            >
+              <div>
+                <div class="text-sm font-semibold text-slate-800">能做简单日常对话</div>
+                <div class="text-xs text-slate-400 mt-0.5">能进行基础旅行/日常交流，测更高阶段</div>
+              </div>
+              <span class="starter-dot w-4 h-4 rounded-full border-2 border-slate-300 flex-shrink-0"></span>
+            </button>
+          </div>
+          <p id="starter-hint" class="text-xs text-navy mt-2 hidden"></p>
+        </div>
+
+        <!-- Start Button -->
+        <button
+          onclick="startTest()"
+          class="mt-6 w-full py-3.5 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm shadow-sm transition active:scale-[0.99]"
+        >
+          开始测试
+        </button>
+
+        <p class="text-[11px] text-slate-400 text-center mt-4 leading-relaxed">
+          每题均提供「完全不知道 / 跳过」，系统会自动提前结束，无挫败感。
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. QUIZ SCREEN -->
+    <section id="screen-quiz" class="hidden fade-in mt-2 flex-1 flex flex-col">
+      <!-- Progress Header -->
+      <div class="mb-4">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span id="stage-label" class="font-semibold text-navy">第 1 阶段：基础起步 (Pre-A1 → A1)</span>
+          <span id="question-counter" class="text-slate-500 font-medium">第 1 / 4 题</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-navy rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col flex-1">
+        <div class="flex items-center justify-between mb-3">
+          <span id="question-tag" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">
+            日常问候
+          </span>
+          <span id="block-badge" class="text-[11px] text-slate-400">
+            模块 1 / 4
+          </span>
+        </div>
+
+        <h2 id="question-prompt" class="text-base sm:text-lg font-semibold text-slate-900 leading-snug mb-1.5">
+          <!-- Prompt injected by JS -->
+        </h2>
+        <p id="question-sub" class="text-xs text-slate-500 mb-5 hidden"></p>
+
+        <!-- Choices -->
+        <div id="choices-container" class="space-y-2.5 flex-1">
+          <!-- Options injected by JS -->
+        </div>
+
+        <!-- Explicit Skip / Don't Know Button -->
+        <button
+          id="btn-skip"
+          onclick="answerQuestion(-1)"
+          class="mt-4 w-full py-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-600 text-sm font-medium transition"
+        >
+          完全不知道 / 跳过
+        </button>
+
+        <!-- Footer Navigation -->
+        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+          <button
+            id="btn-back"
+            onclick="goBackQuestion()"
+            class="text-xs font-medium text-slate-500 hover:text-navy flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-slate-50 transition"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+            上一题
+          </button>
+          <button
+            onclick="confirmQuitToHome()"
+            class="text-xs font-medium text-slate-400 hover:text-slate-600 py-1 px-2 rounded-lg hover:bg-slate-50 transition"
+          >
+            返回首页
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RESULT DIAGNOSTIC CARD -->
+    <section id="screen-result" class="hidden fade-in mt-2">
+      <div id="diagnostic-card" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <!-- Card Top Banner -->
+        <div class="bg-navy text-white px-6 py-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-blue-200 font-medium">CEFR 英语分级诊断报告</p>
+              <h2 class="text-xl font-bold mt-1" id="result-name">学员</h2>
+            </div>
+            <span id="result-date" class="text-[11px] text-blue-100 bg-white/10 px-2.5 py-1 rounded-full">
+              2026-12-25
+            </span>
+          </div>
+
+          <div class="mt-5 flex items-center justify-between bg-white/10 rounded-xl px-4 py-3.5 border border-white/15">
+            <div>
+              <span class="text-xs text-blue-100 block">当前初步定级</span>
+              <span id="result-level-badge" class="text-2xl font-bold tracking-tight text-white mt-0.5 block">Pre-A1</span>
+            </div>
+            <span id="result-level-pill" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-400/20 text-emerald-100 border border-emerald-300/30">
+              零基础起步
+            </span>
+          </div>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <!-- Horizontal CEFR Scale -->
+          <div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+              <span>CEFR 等级坐标</span>
+              <span id="result-scale-note" class="text-navy font-medium">您的当前位置</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5 text-center" id="cefr-scale">
+              <div data-scale="Pre-A1" class="scale-step py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-400">Pre-A1</div>
+              <div data-scale="A1" class="scale-step py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-400">A1</div>
+              <div data-scale="A2" class="scale-step py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-400">A2</div>
+              <div data-scale="B1" class="scale-step py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-400">B1</div>
+              <div data-scale="B1+" class="scale-step py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-400">B1+</div>
+            </div>
+          </div>
+
+          <!-- Stage Breakdown Bars -->
+          <div>
+            <h3 class="text-xs font-semibold text-slate-700 mb-3">各阶段答题表现</h3>
+            <div id="breakdown-container" class="space-y-2.5">
+              <!-- Bars injected by JS -->
+            </div>
+          </div>
+
+          <!-- Ability Description -->
+          <div class="bg-slatebg rounded-xl p-4 border border-slate-100">
+            <h3 class="text-xs font-semibold text-navy mb-1.5 flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              能力评估
+            </h3>
+            <p id="result-ability" class="text-sm text-slate-600 leading-relaxed"></p>
+          </div>
+
+          <!-- Recommended Plan -->
+          <div class="bg-navy-light/60 rounded-xl p-4 border border-navy/10">
+            <h3 class="text-xs font-semibold text-navy mb-1.5 flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+              </svg>
+              推荐课程与教材规划
+            </h3>
+            <p id="result-recommendation" class="text-sm text-slate-700 font-medium leading-relaxed"></p>
+          </div>
+
+          <!-- Next Step CTA -->
+          <div class="rounded-xl p-4 bg-emerald-50 border border-emerald-200/80 flex items-start gap-3">
+            <div class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold">
+              ✓
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-emerald-900">下一步建议</div>
+              <p class="text-xs text-emerald-800 mt-0.5 leading-relaxed">
+                建议预约老师 <strong>5 分钟 1v1 口语复测</strong>，锁定最终口语级别并定制学习计划。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Actions -->
+      <div class="mt-4 grid grid-cols-2 gap-3">
+        <button
+          onclick="copyResult()"
+          class="py-3 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+          复制诊断结果
+        </button>
+        <button
+          onclick="restartTest()"
+          class="py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-semibold transition"
+        >
+          重新测试
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Teacher / QR Modal -->
+  <div id="teacher-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-xl overflow-hidden fade-in max-h-[90vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-base">老师端工具</h3>
+        <button onclick="closeTeacherModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-5 pt-3 flex gap-2 border-b border-slate-100">
+        <button
+          id="tab-btn-qr"
+          onclick="switchModalTab('qr')"
+          class="pb-2.5 px-1 text-sm font-semibold border-b-2 border-navy text-navy transition"
+        >
+          二维码分享
+        </button>
+        <button
+          id="tab-btn-rubric"
+          onclick="switchModalTab('rubric')"
+          class="pb-2.5 px-1 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition ml-4"
+        >
+          5分钟口语复测表
+        </button>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="p-5 overflow-y-auto">
+        <!-- Tab 1: QR Code -->
+        <div id="tab-content-qr" class="text-center">
+          <p class="text-xs text-slate-500 mb-4">学员扫码即可在手机端完成分级测评</p>
+          <div class="inline-block p-4 bg-white border border-slate-200 rounded-2xl shadow-sm">
+            <div id="qrcode" class="w-[180px] h-[180px] flex items-center justify-center"></div>
+          </div>
+          <p id="current-url-display" class="mt-3 text-[11px] text-slate-400 break-all px-2"></p>
+          <div class="mt-4 bg-amber-50 border border-amber-200/70 rounded-xl p-3 text-left">
+            <p class="text-xs text-amber-800 leading-relaxed">
+              <strong>提示：</strong>若当前是本地预览链接，建议将本 HTML 文件部署到 GitHub Pages、Netlify 或自有网站后，再生成二维码发给学员，即可获得<strong>永久可访问链接</strong>。
+            </p>
+          </div>
+        </div>
+
+        <!-- Tab 2: 5-Min Speaking Rubric -->
+        <div id="tab-content-rubric" class="hidden space-y-3 text-left">
+          <p class="text-xs text-slate-500 leading-relaxed">
+            按以下 4 个问题逐级提问。<strong>学员在哪一级开始彻底卡壳、只能蹦单词，就定在上一级。</strong>
+          </p>
+
+          <div class="rounded-xl border border-slate-200 p-3.5 bg-slatebg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold text-navy">A1 · 基础个人信息</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-navy-light text-navy font-medium">能用短句作答</span>
+            </div>
+            <p class="text-xs text-slate-700 font-medium">“What's your name? Where are you from? What do you do?”</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-3.5 bg-slatebg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold text-navy">A2 · 简单过去经历</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium">2–3句过去时</span>
+            </div>
+            <p class="text-xs text-slate-700 font-medium">“What did you do last weekend?”</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-3.5 bg-slatebg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold text-navy">B1 · 连贯表达原因与经历</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">逻辑连贯</span>
+            </div>
+            <p class="text-xs text-slate-700 font-medium">“Why do you want to learn English? Tell me about your favourite trip.”</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-3.5 bg-slatebg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold text-navy">B2 · 观点与利弊论证</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">理由充分</span>
+            </div>
+            <p class="text-xs text-slate-700 font-medium">“Do you think learning English online is better than in a classroom? Why?”</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Quit Confirmation Modal (no native confirm) -->
+  <div id="quit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40">
+    <div class="bg-white rounded-2xl w-full max-w-xs p-5 shadow-xl fade-in text-center">
+      <h3 class="font-bold text-slate-900 text-base">确认返回首页？</h3>
+      <p class="text-xs text-slate-500 mt-1.5">返回后当前答题进度将不会保存。</p>
+      <div class="mt-5 grid grid-cols-2 gap-2.5">
+        <button onclick="closeQuitModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">继续答题</button>
+        <button onclick="doQuitToHome()" class="py-2.5 rounded-xl bg-navy text-xs font-semibold text-white hover:bg-navy-dark">返回首页</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    已复制到剪贴板
+  </div>
+
+  <script>
+    // =========================================
+    // Question Bank: 4 Stepped CEFR Blocks (4 Qs each = 16 core items)
+    // =========================================
+    const blocks = [
+      {
+        id: 'b1',
+        name: '第 1 阶段：基础起步',
+        range: 'Pre-A1 → A1',
+        questions: [
+          {
+            tag: '日常问候',
+            prompt: '晚上见到酒店前台或朋友准备道晚安时，应该说：',
+            options: ['Good morning', 'Good night', 'How old are you?', 'Nice to meet'],
+            answer: 1
+          },
+          {
+            tag: 'be 动词',
+            prompt: '补全句子：Hello, I ______ from China.',
+            options: ['am', 'are', 'is', 'be'],
+            answer: 0
+          },
+          {
+            tag: '数字与物品',
+            prompt: '“Two cups of coffee” 的意思是：',
+            options: ['两瓶水', '两杯咖啡', '两个三明治', '两张菜单'],
+            answer: 1
+          },
+          {
+            tag: '基础句型',
+            prompt: '别人问 “How do you spell your name?”，是在问你：',
+            options: ['你多大了？', '你来自哪里？', '你的名字怎么拼写？', '你的电话是多少？'],
+            answer: 2
+          }
+        ]
+      },
+      {
+        id: 'b2',
+        name: '第 2 阶段：入门进阶',
+        range: 'A1 → A2',
+        questions: [
+          {
+            tag: '一般现在时',
+            prompt: '补全对话：— ______ you like tea? — Yes, I do.',
+            options: ['Are', 'Is', 'Do', 'Does'],
+            answer: 2
+          },
+          {
+            tag: 'have 用法',
+            prompt: '选择正确的句子表达“她有一本护照”：',
+            options: ['She have a passport.', 'She has a passport.', 'She is have a passport.', 'She having a passport.'],
+            answer: 1
+          },
+          {
+            tag: '方位介词',
+            prompt: '“The café is ______ the bank.”（咖啡馆在银行对面）',
+            options: ['opposite', 'under', 'at', 'with'],
+            answer: 0
+          },
+          {
+            tag: '时间与价格',
+            prompt: '服务员说 “That\'s fifteen pounds, please.”，价格是：',
+            options: ['50 英镑', '15 英镑', '5 英镑', '15 美元'],
+            answer: 1
+          }
+        ]
+      },
+      {
+        id: 'b3',
+        name: '第 3 阶段：日常熟练',
+        range: 'A2 → B1',
+        questions: [
+          {
+            tag: '一般过去时',
+            prompt: '补全句子：I ______ to London last summer, but I didn\'t visit the museum.',
+            options: ['go', 'went', 'gone', 'going'],
+            answer: 1
+          },
+          {
+            tag: '比较级',
+            prompt: '补全句子：Taking the train is usually ______ than taking a taxi.',
+            options: ['cheap', 'cheaper', 'cheapest', 'more cheap'],
+            answer: 1
+          },
+          {
+            tag: '将来时',
+            prompt: '表达“我们下个月打算去日本”：We ______ visit Japan next month.',
+            options: ['are going to', 'did', 'were', 'used to'],
+            answer: 0
+          },
+          {
+            tag: '短对话理解',
+            prompt: 'A: “Could I open the window?”  B: “Actually, I\'m a bit cold.” B 的意思是：',
+            options: ['没问题，快打开吧', '其实我有点冷（不太希望开）', '窗户已经开着了', '我马上把空调关了'],
+            answer: 1
+          }
+        ]
+      },
+      {
+        id: 'b4',
+        name: '第 4 阶段：独立运用',
+        range: 'B1 → B2',
+        questions: [
+          {
+            tag: '现在完成时',
+            prompt: '补全句子：She ______ in that international company since 2021.',
+            options: ['works', 'worked', 'has worked', 'is working'],
+            answer: 2
+          },
+          {
+            tag: '条件句',
+            prompt: '补全句子：If I ______ more free time, I would learn a third language.',
+            options: ['have', 'had', 'will have', 'am having'],
+            answer: 1
+          },
+          {
+            tag: '短语动词',
+            prompt: '“We had to put off the meeting until Friday.” 中 put off 的意思是：',
+            options: ['取消', '推迟', '提前', '参加'],
+            answer: 1
+          },
+          {
+            tag: '语境与语气',
+            prompt: '同事说 “I\'d really appreciate it if you could send the report by 5 p.m.”，这是：',
+            options: ['严厉的批评', '委婉且礼貌的请求', '随口的抱怨', '拒绝你的提议'],
+            answer: 1
+          }
+        ]
+      }
+    ];
+
+    // =========================================
+    // State
+    // =========================================
+    let currentBlockIndex = 0;
+    let currentQuestionIndex = 0;
+    let answers = {}; // key: "bIndex-qIndex", value: selectedOptionIndex (-1 for skip)
+    let blockResults = []; // array of { blockIndex, correct, wrongOrSkip, total }
+    let selectedStarter = null;
+    let lastResultSummary = '';
+    let qrGenerated = false;
+
+    // =========================================
+    // Welcome Screen Helpers
+    // =========================================
+    function selectStarter(idx) {
+      selectedStarter = idx;
+      const btns = document.querySelectorAll('.starter-btn');
+      btns.forEach((btn, i) => {
+        const dot = btn.querySelector('.starter-dot');
+        if (i === idx) {
+          btn.classList.add('border-navy', 'bg-navy-light/40');
+          btn.classList.remove('border-slate-200', 'bg-white');
+          dot.classList.add('border-navy', 'bg-navy');
+          dot.classList.remove('border-slate-300');
+        } else {
+          btn.classList.remove('border-navy', 'bg-navy-light/40');
+          btn.classList.add('border-slate-200', 'bg-white');
+          dot.classList.remove('border-navy', 'bg-navy');
+          dot.classList.add('border-slate-300');
+        }
+      });
+
+      const hint = document.getElementById('starter-hint');
+      const messages = [
+        '已标记：从第 1 阶段（基础起步）开始，遇到不会直接点跳过即可。',
+        '已标记：从第 1 阶段开始快速热身，答对自动解锁更高阶段。',
+        '已标记：从第 1 阶段快速过关，系统会为您一路测至真实上限。'
+      ];
+      hint.textContent = messages[idx];
+      hint.classList.remove('hidden');
+    }
+
+    function showScreen(screenId) {
+      ['screen-welcome', 'screen-quiz', 'screen-result'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      const el = document.getElementById(screenId);
+      el.classList.remove('hidden');
+      el.classList.remove('fade-in');
+      void el.offsetWidth;
+      el.classList.add('fade-in');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startTest() {
+      currentBlockIndex = 0;
+      currentQuestionIndex = 0;
+      answers = {};
+      blockResults = [];
+      showScreen('screen-quiz');
+      renderQuestion();
+    }
+
+    // =========================================
+    // Quiz Engine
+    // =========================================
+    function renderQuestion() {
+      const block = blocks[currentBlockIndex];
+      const q = block.questions[currentQuestionIndex];
+      const globalStep = currentBlockIndex * 4 + currentQuestionIndex + 1;
+      const totalSteps = blocks.length * 4;
+
+      document.getElementById('stage-label').textContent = `${block.name} (${block.range})`;
+      document.getElementById('question-counter').textContent = `第 ${currentQuestionIndex + 1} / 4 题`;
+      document.getElementById('progress-bar').style.width = `${Math.round((globalStep / totalSteps) * 100)}%`;
+      document.getElementById('question-tag').textContent = q.tag;
+      document.getElementById('block-badge').textContent = `模块 ${currentBlockIndex + 1} / 4`;
+      document.getElementById('question-prompt').textContent = q.prompt;
+
+      const container = document.getElementById('choices-container');
+      container.innerHTML = '';
+
+      const key = `${currentBlockIndex}-${currentQuestionIndex}`;
+      const saved = answers[key];
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = saved === idx;
+        btn.className = `option-card w-full text-left px-4 py-3.5 rounded-xl border text-sm font-medium flex items-center gap-3 ${
+          isSelected
+            ? 'border-navy bg-navy-light/60 text-navy'
+            : 'border-slate-200 bg-white text-slate-700 hover:border-navy/40 hover:bg-slate-50'
+        }`;
+        const letter = String.fromCharCode(65 + idx);
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center flex-shrink-0 ${
+            isSelected ? 'bg-navy text-white' : 'bg-slate-100 text-slate-500'
+          }">${letter}</span>
+          <span class="leading-snug">${opt}</span>
+        `;
+        btn.onclick = () => answerQuestion(idx);
+        container.appendChild(btn);
+      });
+
+      const backBtn = document.getElementById('btn-back');
+      if (currentBlockIndex === 0 && currentQuestionIndex === 0) {
+        backBtn.classList.add('invisible');
+      } else {
+        backBtn.classList.remove('invisible');
+      }
+    }
+
+    function answerQuestion(optionIdx) {
+      const key = `${currentBlockIndex}-${currentQuestionIndex}`;
+      answers[key] = optionIdx;
+
+      if (currentQuestionIndex < 3) {
+        currentQuestionIndex++;
+        renderQuestion();
+      } else {
+        // End of block: evaluate anti-frustration early exit
+        evaluateBlockAndProceed();
+      }
+    }
+
+    function goBackQuestion() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        renderQuestion();
+      } else if (currentBlockIndex > 0) {
+        currentBlockIndex--;
+        currentQuestionIndex = 3;
+        blockResults.pop();
+        renderQuestion();
+      }
+    }
+
+    function evaluateBlockAndProceed() {
+      const block = blocks[currentBlockIndex];
+      let correct = 0;
+      let wrongOrSkip = 0;
+
+      block.questions.forEach((q, qi) => {
+        const ans = answers[`${currentBlockIndex}-${qi}`];
+        if (ans === q.answer) {
+          correct++;
+        } else {
+          wrongOrSkip++;
+        }
+      });
+
+      blockResults[currentBlockIndex] = {
+        blockIndex: currentBlockIndex,
+        name: block.name,
+        range: block.range,
+        correct,
+        wrongOrSkip,
+        total: block.questions.length
+      };
+
+      // Anti-frustration rule: if ≥ 2 wrong/skipped in a block, end gracefully
+      if (wrongOrSkip >= 2) {
+        finishTest(currentBlockIndex, correct);
+        return;
+      }
+
+      // Otherwise proceed to next block or finish at ceiling
+      if (currentBlockIndex < blocks.length - 1) {
+        currentBlockIndex++;
+        currentQuestionIndex = 0;
+        renderQuestion();
+      } else {
+        finishTest(currentBlockIndex, correct, true);
+      }
+    }
+
+    // =========================================
+    // Scoring & Diagnostic Result
+    // =========================================
+    function finishTest(stoppedBlockIdx, lastBlockCorrect, clearedAll = false) {
+      let level = 'Pre-A1';
+      let pill = '零基础起步';
+      let scaleKey = 'Pre-A1';
+      let ability = '';
+      let recommendation = '';
+
+      if (stoppedBlockIdx === 0) {
+        level = 'Pre-A1';
+        pill = '纯零基础起步';
+        scaleKey = 'Pre-A1';
+        ability = '目前处于英语启蒙起步阶段，对基础问候、be 动词和拼读尚不熟悉。建议从最基础的语音拼读与高频生存句型建立开口自信，避免一上来接触长篇阅读。';
+        recommendation = '推荐《自然拼读 + 音标筑基 + New Headway Beginner》或精简版《Speakout A1》';
+      } else if (stoppedBlockIdx === 1) {
+        if (lastBlockCorrect === 2) {
+          level = 'A1 稳固';
+          pill = '基础入门 · 偏稳';
+          scaleKey = 'A1';
+          ability = '已掌握基础打招呼、简单数字和 be 动词，但在一般现在时疑问句（do/does）或方位与价格听辨上还需要系统巩固。';
+          recommendation = '推荐《New Headway Beginner / Speakout A1 核心口语》';
+        } else {
+          level = 'A1 入门';
+          pill = '基础入门';
+          scaleKey = 'A1';
+          ability = '能认读最基础的问候与核心高频词，但尚未形成稳定的句型输出能力。适合通过慢速跟读和场景套用打好入门地基。';
+          recommendation = '推荐《New Headway Beginner / Speakout A1 核心口语》';
+        }
+      } else if (stoppedBlockIdx === 2) {
+        if (lastBlockCorrect === 2) {
+          level = 'A2 稳固';
+          pill = '日常基础 · 偏稳';
+          scaleKey = 'A2';
+          ability = '能胜任基本的日常生活与旅行场景（如点餐、问路、购物），正在向过去经历和较自然的长对话过渡。';
+          recommendation = '推荐《Speakout A2 / 日常与旅行进阶口语》';
+        } else {
+          level = 'A2 入门';
+          pill = '日常基础';
+          scaleKey = 'A2';
+          ability = '已经能处理简单当下话题，但在一般过去时、比较级和隐含意思理解上偶有卡顿，需要增加真实情景对话训练。';
+          recommendation = '推荐《Speakout A2 / 日常与旅行进阶口语》';
+        }
+      } else {
+        if (clearedAll && lastBlockCorrect >= 3) {
+          level = 'B1+';
+          pill = '独立进阶';
+          scaleKey = 'B1+';
+          ability = '具备扎实的词汇与语法基础，能理解复杂语境和礼貌语气，适合进一步打磨流利度、职场表达或高阶考试能力。';
+          recommendation = '推荐《商务/职场口语或雅思衔接课程》';
+        } else {
+          level = 'B1 入门';
+          pill = '独立运用';
+          scaleKey = 'B1';
+          ability = '能够独立应对大多数旅行与日常交流，但在完成时、条件句及地道短语动词上仍有提升空间。';
+          recommendation = '推荐《商务/职场口语或雅思衔接课程》';
+        }
+      }
+
+      // Populate diagnostic card
+      const nameInput = document.getElementById('learner-name').value.trim();
+      const displayName = nameInput ? nameInput : '测试学员';
+      const today = new Date().toISOString().split('T')[0];
+
+      document.getElementById('result-name').textContent = displayName;
+      document.getElementById('result-date').textContent = today;
+      document.getElementById('result-level-badge').textContent = level;
+      document.getElementById('result-level-pill').textContent = pill;
+      document.getElementById('result-ability').textContent = ability;
+      document.getElementById('result-recommendation').textContent = recommendation;
+
+      // Update CEFR scale
+      document.querySelectorAll('#cefr-scale .scale-step').forEach(el => {
+        if (el.dataset.scale === scaleKey) {
+          el.className = 'scale-step py-2 rounded-lg text-[11px] font-bold bg-navy text-white shadow-sm';
+        } else {
+          el.className = 'scale-step py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-400';
+        }
+      });
+
+      // Populate breakdown bars
+      const breakdownEl = document.getElementById('breakdown-container');
+      breakdownEl.innerHTML = '';
+      blockResults.filter(Boolean).forEach(res => {
+        const pct = Math.round((res.correct / res.total) * 100);
+        const barColor = pct >= 75 ? 'bg-emerald-500' : pct >= 50 ? 'bg-navy' : 'bg-slate-400';
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="text-slate-700 font-medium">${res.name} <span class="text-slate-400 font-normal">(${res.range})</span></span>
+            <span class="text-slate-600 font-semibold">${res.correct}/${res.total}</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+          </div>
+        `;
+        breakdownEl.appendChild(row);
+      });
+
+      // Build formatted text summary for clipboard copy
+      const contactInput = document.getElementById('learner-contact').value.trim();
+      const stageText = blockResults
+        .filter(Boolean)
+        .map(r => `- ${r.name} (${r.range}): ${r.correct}/${r.total}`)
+        .join('\n');
+
+      lastResultSummary = [
+        `【成人英语 CEFR 分级入学测试报告】`,
+        `学员姓名：${displayName}`,
+        contactInput ? `联系方式：${contactInput}` : null,
+        `测试日期：${today}`,
+        `初步定级：${level} (${pill})`,
+        ``,
+        `各阶段表现：`,
+        stageText,
+        ``,
+        `推荐课程：${recommendation}`,
+        `下一步：建议预约老师 5 分钟 1v1 口语复测，锁定最终口语级别。`
+      ].filter(line => line !== null).join('\n');
+
+      showScreen('screen-result');
+    }
+
+    // =========================================
+    // Clipboard Copy (iFrame-safe) & Toast
+    // =========================================
+    function copyResult() {
+      const textarea = document.createElement('textarea');
+      textarea.value = lastResultSummary;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('诊断结果已复制，可直接发给老师');
+      } catch (err) {
+        showToast('复制失败，请手动截图保存');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // =========================================
+    // Navigation & Modals
+    // =========================================
+    function restartTest() {
+      showScreen('screen-welcome');
+    }
+
+    function confirmQuitToHome() {
+      const quizVisible = !document.getElementById('screen-quiz').classList.contains('hidden');
+      if (quizVisible) {
+        const modal = document.getElementById('quit-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        showScreen('screen-welcome');
+      }
+    }
+
+    function closeQuitModal() {
+      const modal = document.getElementById('quit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function doQuitToHome() {
+      closeQuitModal();
+      showScreen('screen-welcome');
+    }
+
+    function openTeacherModal() {
+      const modal = document.getElementById('teacher-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (!qrGenerated) {
+        const url = window.location.href;
+        document.getElementById('current-url-display').textContent = url;
+        try {
+          new QRCode(document.getElementById('qrcode'), {
+            text: url,
+            width: 168,
+            height: 168,
+            colorDark: '#1F4E79',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          qrGenerated = true;
+        } catch (e) {
+          document.getElementById('qrcode').textContent = '二维码生成失败';
+        }
+      }
+    }
+
+    function closeTeacherModal() {
+      const modal = document.getElementById('teacher-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchModalTab(tab) {
+      const qrBtn = document.getElementById('tab-btn-qr');
+      const rubricBtn = document.getElementById('tab-btn-rubric');
+      const qrContent = document.getElementById('tab-content-qr');
+      const rubricContent = document.getElementById('tab-content-rubric');
+
+      if (tab === 'qr') {
+        qrBtn.className = 'pb-2.5 px-1 text-sm font-semibold border-b-2 border-navy text-navy transition';
+        rubricBtn.className = 'pb-2.5 px-1 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition ml-4';
+        qrContent.classList.remove('hidden');
+        rubricContent.classList.add('hidden');
+      } else {
+        rubricBtn.className = 'pb-2.5 px-1 text-sm font-semibold border-b-2 border-navy text-navy transition ml-4';
+        qrBtn.className = 'pb-2.5 px-1 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+        rubricContent.classList.remove('hidden');
+        qrContent.classList.add('hidden');
+      }
+    }
+
+    // Close modals on backdrop click
+    document.getElementById('teacher-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'teacher-modal') closeTeacherModal();
+    });
+    document.getElementById('quit-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'quit-modal') closeQuitModal();
+    });
+  </script>
+</body>
+</html>
